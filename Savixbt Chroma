@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Uncensored AI image generator, free</title>
+<meta name="description" content="Chroma is an open-source, uncensored AI image model you can run free in the browser on Hugging Face. 18+. Fictional adult characters only, no real people.">
+<meta property="og:title" content="Uncensored AI image generator, free">
+<meta property="og:description" content="Chroma is an open-source, uncensored AI image model you can run free in the browser on Hugging Face. 18+. Fictional adult characters only, no real people.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#262624; --card:#30302e; --line:#3e3e3a; --ink:#faf9f5;
+    --mut:#a6a39b; --ok:#9fc79a; --bad:#e08a6f; --acc:#d97757;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{
+    font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; justify-content:center;
+    padding:56px 20px calc(56px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  main{width:100%;max-width:520px}
+  .home{
+    display:inline-flex;align-items:center;min-height:36px;
+    margin-bottom:10px;color:var(--mut);text-decoration:none;font-size:14px;
+  }
+  .home:hover{color:var(--ink)}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;min-height:36px;
+    padding:7px 14px;border:1px solid var(--line);border-radius:99px;
+    background:transparent;color:var(--mut);text-decoration:none;
+    font-weight:500;font-size:13px;
+  }
+  .chip:hover{color:var(--ink)}
+  .chip svg{width:16px;height:16px;flex:none}
+  h1{
+    font-family:'Source Serif 4',Georgia,serif;font-weight:400;
+    font-size:40px;line-height:1.15;letter-spacing:-.01em;text-align:center;
+  }
+  .tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0 24px}
+  .tags i{
+    font-style:normal;font-size:12px;padding:4px 10px;border-radius:99px;
+    border:1px solid var(--line);color:var(--mut);
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+  .top{
+    display:flex;justify-content:space-between;font-size:12px;font-weight:500;
+    color:var(--mut);text-transform:uppercase;letter-spacing:.04em;
+  }
+  .bars{display:flex;gap:5px;margin:10px 0 20px}
+  .bars b{flex:1;height:3px;border-radius:3px;background:var(--line)}
+  .bars b.on{background:var(--acc)}
+  .num{font-size:12px;font-weight:500;color:var(--acc)}
+  h2{
+    font-family:'Source Serif 4',Georgia,serif;font-weight:400;
+    font-size:24px;line-height:1.25;letter-spacing:-.01em;margin:6px 0;
+  }
+  .hint{color:var(--mut);margin-bottom:16px}
+  .row{display:flex;gap:8px}
+  input{
+    flex:1;min-width:0;padding:12px 14px;min-height:44px;
+    border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);color:var(--ink);font:inherit;outline:none;
+  }
+  input::placeholder{color:#7d7a72}
+  input:focus{border-color:var(--mut)}
+  .btn{
+    display:inline-flex;justify-content:center;align-items:center;gap:8px;
+    min-height:44px;padding:12px 18px;border:0;border-radius:8px;
+    background:var(--acc);color:#fff;font:inherit;font-weight:500;
+    text-decoration:none;cursor:pointer;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.wide{width:100%}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.off{opacity:.35;pointer-events:none}
+  .note{min-height:20px;font-size:13px;margin-top:10px;color:var(--mut)}
+  .note.ok{color:var(--ok)}
+  .note.bad{color:var(--bad)}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+  .ghost{
+    background:none;border:1px solid var(--line);color:var(--ink);
+    min-height:40px;padding:9px 14px;border-radius:8px;
+    font:inherit;font-weight:500;cursor:pointer;
+  }
+  .ghost:disabled{opacity:.35;cursor:default}
+  .ghost.dim{opacity:.5}
+  .count{text-align:center;color:var(--mut);font-size:12px;margin-top:14px}
+  .reward{
+    white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
+    border-radius:8px;padding:14px;font-size:14px;line-height:1.65;
+    color:var(--ink);margin-top:12px;
+  }
+  foot{display:block;text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
+  @media (max-width:420px){
+    body{padding-top:40px}
+    .card{padding:20px}
+    .row{flex-direction:row}
+    input{font-size:14px;padding:12px 10px}
+    .btn{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="https://free-ai-videotools.onrender.com/">← All offers</a>
+
+  <div class="chips">
+    <a class="chip" href="https://x.com/savixbt" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3zm-1.2 18h1.9L7.4 4H5.4z"/></svg>
+      @savixbt
+    </a>
+  </div>
+
+  <h1>Uncensored AI image generator, free</h1>
+
+  <div class="tags">
+    <i>18+</i><i>No signup</i><i>Free daily GPU time</i><i>New</i>
+  </div>
+
+  <div class="card">
+    <div class="top"><span>How it works</span><span id="pos">1 / 4</span></div>
+    <div class="bars" id="bars"><b></b><b></b><b></b><b></b></div>
+
+    <div id="steps">
+      <section class="step">
+        <div class="num">Step 1 of 3</div>
+        <h2>Paste a post link</h2>
+        <p class="hint">Copy the link of the @savixbt post that sent you here and paste it.</p>
+        <div class="row">
+          <input id="url" type="url" inputmode="url" placeholder="https://x.com/username/status/..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link to an @savixbt post on X">
+          <button class="btn" id="paste" type="button">Paste</button>
+        </div>
+        <div class="note" id="n0" role="status"></div>
+      </section>
+
+      <section class="step" hidden>
+        <div class="num">Step 2 of 3</div>
+        <h2>Like the post</h2>
+        <p class="hint">Tap the button, like the post on X, then come back.</p>
+        <a class="btn wide" data-k="1" id="likeBtn" href="https://x.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
+          Like on X
+        </a>
+        <div class="note" id="n1" role="status"></div>
+      </section>
+
+      <section class="step" hidden>
+        <div class="num">Step 3 of 3</div>
+        <h2>Follow @savixbt and turn on notifications</h2>
+        <p class="hint">Tap the button, follow on X, tap the bell to turn on notifications, then come back.</p>
+        <a class="btn wide" data-k="2" id="followBtn" href="https://x.com/savixbt" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3zm-1.2 18h1.9L7.4 4H5.4z"/></svg>
+          Follow on X
+        </a>
+        <div class="note" id="n2" role="status"></div>
+      </section>
+
+      <section class="step" hidden>
+        <div class="num">Done</div>
+        <h2>Here is your link</h2>
+        <p class="hint">How to use it:</p>
+        <div class="note" id="nf" style="margin:0 0 10px" role="status"></div>
+        <a class="btn wide off" id="go" target="_blank" rel="noopener">Open Hugging Face</a>
+        <div class="reward" id="reward" hidden>18+. Fictional adult characters only, no real people.
+
+1. Open the Chroma space on Hugging Face.
+2. Type what you want to see and press Generate.
+3. Wait in the queue, then save the image.
+
+Free GPU time a day: 2 minutes without an account, 5 minutes with a free Hugging Face account. The quota resets 24 hours after your first use.</div>
+      </section>
+    </div>
+
+    <div class="nav">
+      <button class="ghost" id="back" type="button" disabled>← Back</button>
+      <button class="ghost dim" id="next" type="button">Next →</button>
+    </div>
+    <div class="count" id="count">0 of 3 steps done</div>
+  </div>
+
+  <foot>Free offer from Hugging Face. This page is not run by them.</foot>
+</main>
+
+<script>
+(function () {
+  var HANDLE = 'savixbt';
+  var UNLOCK_URL = 'https://huggingface.co/spaces/gokaygokay/Chroma';
+  var N = 3;
+  var KEY = 'gate_savixbt-chroma';
+  var WAIT = 5000; // follow step; the like step counts after a short wait
+  var waitOf = function (k) { return k === 1 ? 1000 : WAIT; };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var POST_RE = /^(https?:\/\/)?(www\.|mobile\.)?(x|twitter)\.com\/(i\/web|\w+)\/status\/\d+([\/?#]\S*)?$/i;
+  var postId = function (u) { return (String(u).match(/\/status\/(\d+)/) || [])[1]; };
+  // Any post by @savixbt passes, plus handle-less share links (x.com/i/status/...).
+  var postOk = function (v) {
+    return POST_RE.test(v) &&
+      ['savixbt', 'i', 'i/web'].some(function (h) {
+        return new RegExp('\\.com/' + h + '/status/', 'i').test(v);
+      });
+  };
+
+  var done = [false, false, false];
+  var started = [0, 0, 0];
+  var away = false;
+  var cur = 0;
+  var postUrl = '';
+
+  var say = function (k, t, c) {
+    var el = $(k === 'f' ? 'nf' : 'n' + k);
+    el.textContent = t;
+    el.className = 'note ' + (c || '');
+    if (k === 'f') el.style.margin = '0 0 10px';
+  };
+  var all = function () { return done.every(Boolean); };
+  var save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify({ done: done, cur: cur, postUrl: postUrl })); } catch (e) {}
+  };
+  var remember = function () {
+    if (done[2]) { try { localStorage.setItem('follow_' + HANDLE, '1'); } catch (e) {} }
+  };
+  var gate = function () {
+    $('next').classList.toggle('dim', cur < N ? !done[cur] : !all());
+  };
+
+  function update() {
+    var n = done.filter(Boolean).length;
+    $('count').textContent = n + ' of ' + N + ' steps done';
+    var go = $('go');
+    go.classList.toggle('off', !all());
+    if (all()) {
+      go.href = UNLOCK_URL;
+      $('reward').hidden = false;
+      say('f', 'Unlocked.', 'ok');
+    } else {
+      go.removeAttribute('href');
+      $('reward').hidden = true;
+      say('f', '', '');
+    }
+    remember();
+    gate();
+    save();
+  }
+
+  function show() {
+    var sections = document.querySelectorAll('.step');
+    sections.forEach(function (e, n) { e.hidden = n !== cur; });
+    document.querySelectorAll('#bars b').forEach(function (e, n) {
+      e.classList.toggle('on', n <= cur);
+    });
+    $('pos').textContent = (cur + 1) + ' / ' + (N + 1);
+    $('back').disabled = cur === 0;
+    $('next').textContent = cur === N ? 'Open Hugging Face →' : 'Next →';
+    gate();
+    save();
+  }
+
+  // Step 1: paste a post link
+  var input = $('url');
+  function check() {
+    var v = input.value.trim();
+    postUrl = v;
+    done[0] = postOk(v);
+    var id = done[0] && postId(v);
+    $('likeBtn').href = id ? 'https://x.com/intent/like?tweet_id=' + id : 'https://x.com';
+    say(0, !v ? '' : done[0] ? 'Post link accepted'
+      : POST_RE.test(v) ? 'That is a different post. Copy the link of the one that sent you here.'
+      : 'Paste a link to an X post, like x.com/username/status/123',
+      done[0] ? 'ok' : 'bad');
+    update();
+  }
+  input.addEventListener('input', check);
+  $('paste').addEventListener('click', function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      input.focus();
+      say(0, 'Press and hold the box, or use Ctrl/⌘ + V.');
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      input.value = t;
+      check();
+    }).catch(function () {
+      input.focus();
+      say(0, 'Press and hold the box, or use Ctrl/⌘ + V.');
+    });
+  });
+
+  // Steps 2 and 3: count as done after the visitor leaves for X and comes back.
+  var notYet = function (k) {
+    return k === 1
+      ? "You haven't liked it yet. Like the post, then come back."
+      : "You're not following yet. Follow @" + HANDLE + ' and turn on notifications, then come back.';
+  };
+  // The follow step pushes back once, for the notifications bell, then lets through.
+  var firstMiss = function (k) {
+    if (k !== 2) return false;
+    try {
+      if (localStorage.getItem('miss_' + HANDLE)) return false;
+      localStorage.setItem('miss_' + HANDLE, '1');
+    } catch (e) { return false; }
+    say(k, 'Notifications are off. Tap the bell on the profile, then come back.', 'bad');
+    return true;
+  };
+
+  document.querySelectorAll('[data-k]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var k = +a.getAttribute('data-k');
+      started = [0, 0, 0];
+      started[k] = Date.now();
+      away = false;
+      say(k, 'Do it, then come back to this page.');
+    });
+  });
+
+  var ret = function () {
+    var k = started.findIndex(Boolean);
+    if (k < 0) return;
+    if (document.hidden) { away = true; return; }
+    if (!away) return;
+    if (Date.now() - started[k] >= waitOf(k)) {
+      if (firstMiss(k)) { away = false; started[k] = 0; return; }
+      done[k] = true;
+      say(k, 'Done', 'ok');
+      update();
+    } else {
+      say(k, notYet(k), 'bad');
+      away = false;
+      return;
+    }
+    started[k] = 0;
+  };
+  ['visibilitychange', 'focus', 'pageshow'].forEach(function (e) {
+    window.addEventListener(e, ret);
+  });
+  window.addEventListener('blur', function () {
+    if (started.some(Boolean)) away = true;
+  });
+
+  $('back').onclick = function () {
+    if (cur > 0) { cur--; show(); }
+  };
+  $('next').onclick = function () {
+    if (cur === N) {
+      if (all()) window.open(UNLOCK_URL, '_blank', 'noopener');
+      return;
+    }
+    if (!done[cur]) {
+      // Fallback for browsers that never fire a return event: if they have
+      // been gone long enough, the Next tap itself counts as the return.
+      if (cur > 0 && started[cur] &&
+          Date.now() - started[cur] >= waitOf(cur) + (cur === 1 ? 0 : 2000)) {
+        if (firstMiss(cur)) { started[cur] = 0; return; }
+        done[cur] = true;
+        say(cur, 'Done', 'ok');
+        update();
+      } else {
+        say(cur, cur === 0 ? 'Paste an X post link first.' : notYet(cur), 'bad');
+        return;
+      }
+    }
+    cur++;
+    show();
+  };
+
+  // Restore progress so returning visitors land back where they were.
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s) {
+      if (s.done && s.done.length === N) done = s.done.map(Boolean);
+      cur = Math.min(s.cur || 0, N);
+      if (s.postUrl) { input.value = s.postUrl; }
+    }
+  } catch (e) {}
+  try {
+    if (localStorage.getItem('follow_' + HANDLE)) done[2] = true;
+  } catch (e) {}
+  if (input.value) check();
+  show();
+  update();
+  // Re-apply the step notes that update() may have cleared on restore.
+  if (done[1]) say(1, 'Done', 'ok');
+  if (done[2]) say(2, 'Done', 'ok');
+})();
+</script>
+</body>
+</html>
